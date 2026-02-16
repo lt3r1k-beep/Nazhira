@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dia de la amistad</title>
+    <style>
+        :root {
+            --azul-noche: #0c0c0c;
+            --oro: #ffcc33;
+            --azul-bebe-claro: #e0f2fe;
+            --azul-bebe-oscuro: #7dd3fc;
+            --verde-claro: #a7f3d0;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background: #000;
+            cursor: none;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .scenery {
+            width: 100vw; height: 100vh;
+            background: radial-gradient(circle at 20% 80%, #1a2332 0%, var(--azul-noche) 85%);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .canvas {
+            width: 95%;
+            max-width: 1200px;
+            height: 85vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* FLORES */
+        .flower-unit {
+            position: absolute;
+            transform-origin: bottom center;
+            opacity: 0;
+            z-index: 20;
+            animation: growIn 2.5s ease-out forwards;
+        }
+        
+        .flower-unit.moving {
+            animation: growIn 2.5s ease-out forwards, sway 4s ease-in-out infinite alternate;
+        }
+
+        .flower-img { width: 100%; filter: drop-shadow(0 0 15px rgba(255,204,51,0.25)); }
+
+        @keyframes growIn { 
+            0% { opacity: 0; transform: scale(0.7) translateY(30px); } 
+            100% { opacity: 1; transform: scale(1) translateY(0); } 
+        }
+
+        @keyframes sway {
+            0% { transform: rotate(-3deg); }
+            100% { transform: rotate(3deg); }
+        }
+
+        .f1 { width: 220px; bottom: 65%; left: -5%; animation-delay: 0.1s; } 
+        .f2 { width: 250px; bottom: 40%; left: 8%; animation-delay: 0.3s; }
+        .f3 { width: 280px; bottom: 15%; left: -3%; animation-delay: 0.5s; } 
+        .f4 { width: 320px; bottom: 0%; left: 15%; animation-delay: 0.7s; } 
+        .f5 { width: 260px; bottom: -5%; left: 38%; animation-delay: 0.2s; } 
+        .f6 { width: 240px; bottom: -8%; left: 12%; animation-delay: 0.4s; }  
+        .f7 { width: 200px; bottom: -2%; right: 0%; z-index: 5; }
+
+        .ui-content {
+            position: absolute;
+            top: 45%; right: 2%;
+            transform: translateY(-50%);
+            width: 55%;
+            text-align: right;
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        /* Título mantenido con el color original (oro) */
+        .header-title { 
+            font-size: 2.3rem; 
+            color: var(--oro); 
+            font-weight: 800; 
+            margin-bottom: 15px; 
+        }
+
+        .main-phrase { font-size: 1.25rem; line-height: 1.8; font-style: italic; color: rgba(255,255,255,0.95); }
+        .licenciada-name { font-size: 1.9rem; font-weight: bold; color: var(--oro); display: block; margin-top: 20px; }
+
+        .letter {
+            display: inline-block; opacity: 0; transform: translateY(-80px);
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1); white-space: pre;
+        }
+        .letter.fallen { opacity: 1 !important; transform: translateY(0) !important; }
+        .letter.glow { 
+            color: #fff; 
+            text-shadow: 0 0 12px var(--verde-claro), 0 0 25px var(--verde-claro); 
+        }
+
+        .player-bar {
+            position: absolute;
+            bottom: 30px; right: 0;
+            width: 340px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            padding: 20px 30px;
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.15);
+            pointer-events: all;
+            z-index: 40;
+        }
+        .instruction { text-align: center; font-size: 0.75rem; color: #fff; margin-bottom: 10px; letter-spacing: 2px; }
+        .progress-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.1); border-radius: 5px; margin-bottom: 15px; }
+        .progress-fill { width: 0%; height: 100%; background: #fff; box-shadow: 0 0 10px #fff; }
+        .play-btn { font-size: 3rem; cursor: pointer; color: #fff; text-align: center; display: block; transition: 0.3s; }
+
+        .star-trail {
+            position: fixed; width: 4px; height: 4px; background: #fff;
+            border-radius: 50%; pointer-events: none; z-index: 8000;
+            box-shadow: 0 0 10px var(--oro); animation: trailFade 1s forwards;
+        }
+        @keyframes trailFade { to { opacity: 0; transform: scale(0); } }
+
+        .firefly {
+            position: absolute; background: var(--oro); border-radius: 50%;
+            width: 2px; height: 2px; pointer-events: none;
+            box-shadow: 0 0 5px var(--oro);
+            animation: twinkle var(--t) infinite ease-in-out;
+        }
+        @keyframes twinkle { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.9; } }
+
+        .petal {
+            position: fixed;
+            top: -50px;
+            background: linear-gradient(135deg, var(--azul-bebe-claro), var(--azul-bebe-oscuro)); 
+            border-radius: 50% 50% 50% 50% / 80% 80% 20% 20%;
+            pointer-events: none; 
+            z-index: 9999; 
+            box-shadow: 0 0 8px rgba(125, 211, 252, 0.5);
+            animation: fall var(--speed) linear forwards;
+        }
+        @keyframes fall {
+            from { transform: translateY(0vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(115vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<audio id="musica" loop><source src="musica.mp3" type="audio/mpeg"></audio>
+
+<div class="scenery">
+    <div id="fireflies-bg"></div> 
+    <div class="canvas">
+        <div class="flower-unit f1"><img src="rosa-realista.png" class="flower-img"></div>
+        <div class="flower-unit f2"><img src="rosa-realista.png" class="flower-img"></div>
+        <div class="flower-unit f3"><img src="rosa-realista.png" class="flower-img"></div>
+        <div class="flower-unit f4"><img src="rosa-realista.png" class="flower-img"></div>
+        <div class="flower-unit f5"><img src="rosa-realista.png" class="flower-img"></div>
+        <div class="flower-unit f6"><img src="rosa-realista.png" class="flower-img"></div>
+        <div class="flower-unit f7"><img src="rosa-realista.png" class="flower-img"></div>
+
+        <div class="ui-content">
+            <div id="h-title" class="header-title"></div>
+            <div id="m-phrase" class="main-phrase"></div>
+            <div id="n-name" class="licenciada-name"></div>
+        </div>
+
+        <div class="player-bar">
+            <div class="instruction">PRESIONA LA FLOR</div>
+            <div class="progress-bar"><div id="fill" class="progress-fill"></div></div>
+            <div id="play" class="play-btn">✿</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const audio = document.getElementById('musica');
+    const playBtn = document.getElementById('play');
+    
+    const t1 = "Feliz Día De La Amistad";
+    const t2 = "Querida Nazhira, queremos que siempre recuerdes lo valiosa y capaz que eres, tienes un corazón enorme, lleno de luz. Nunca dudes de tus sueños, ni permitas que nadie te pueda limitar, aquí estaremos, apoyándote y animándote. Recuerda seguir esforzándote y confiando en nuestro, salvador,te queremos mucho, pasa un bonito dia.";
+    const t3 = "";
+
+    function fragmentar(texto, div, delay) {
+        texto.split('').forEach((c, i) => {
+            const s = document.createElement('span');
+            s.textContent = c; s.className = 'letter';
+            s.style.transitionDelay = (delay + (i * 0.035)) + 's';
+            div.appendChild(s);
+        });
+    }
+
+    fragmentar(t1, document.getElementById('h-title'), 0.5);
+    fragmentar(t2, document.getElementById('m-phrase'), 3);
+    fragmentar(t3, document.getElementById('n-name'), 8.5);
+
+    const bg = document.getElementById('fireflies-bg');
+    for(let i=0; i<800; i++) {
+        const ff = document.createElement('div');
+        ff.className = 'firefly';
+        ff.style.left = Math.random() * 100 + 'vw';
+        ff.style.top = Math.random() * 100 + 'vh';
+        ff.style.setProperty('--t', (2 + Math.random() * 4) + 's');
+        ff.style.animationDelay = Math.random() * 5 + 's';
+        bg.appendChild(ff);
+    }
+
+    document.addEventListener('mousemove', (e) => {
+        const trail = document.createElement('div');
+        trail.className = 'star-trail';
+        trail.style.left = e.clientX + 'px'; trail.style.top = e.clientY + 'px';
+        document.body.appendChild(trail);
+        setTimeout(() => trail.remove(), 1000);
+    });
+
+    function lluviaPetalos() {
+        const p = document.createElement('div'); 
+        p.className = 'petal';
+        p.style.left = Math.random() * 100 + 'vw';
+        const w = Math.random() * 10 + 12; 
+        p.style.width = w + 'px'; 
+        p.style.height = (w * 1.8) + 'px';
+        p.style.setProperty('--speed', (5 + Math.random() * 5) + 's');
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 10000);
+    }
+
+    let isPlaying = false;
+    playBtn.addEventListener('click', () => {
+        if (audio.paused) {
+            audio.play();
+            playBtn.innerHTML = '💠'; 
+            playBtn.style.color = '#7dd3fc';
+
+            document.querySelectorAll('.flower-unit').forEach(f => f.classList.add('moving'));
+
+            if(!isPlaying) {
+                document.querySelectorAll('.letter').forEach(l => l.classList.add('fallen'));
+                setTimeout(() => {
+                    document.querySelectorAll('.letter').forEach(l => l.classList.add('glow'));
+                    setInterval(lluviaPetalos, 200); 
+                }, 11500); 
+                isPlaying = true;
+            }
+        } else {
+            audio.pause();
+            playBtn.innerHTML = '✿';
+            playBtn.style.color = '#fff';
+            document.querySelectorAll('.flower-unit').forEach(f => f.classList.remove('moving'));
+        }
+    });
+
+    audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+            document.getElementById('fill').style.width = (audio.currentTime / audio.duration * 100) + '%';
+        }
+    });
+</script>
+</body>
+</html>
